@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>餐厅预订管理系统</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>餐厅预订管理系统</h1>
+    <p class="subtitle">顾客在线预订，一屏管理全部订单</p>
+  </header>
+
+  <main class="container">
+    <section class="card form-card">
+      <h2>填写预订信息</h2>
+      <form id="booking-form">
+        <div class="grid">
+          <label>顾客姓名
+            <input type="text" id="customer_name" required placeholder="例如：张先生" />
+          </label>
+          <label>联系电话
+            <input type="tel" id="phone" required placeholder="例如：13800000000" />
+          </label>
+          <label>预订日期
+            <input type="date" id="booking_date" required />
+          </label>
+          <label>预订时段
+            <select id="booking_time" required>
+              <option value="">请选择时段</option>
+              <option>11:00-13:00</option>
+              <option>12:00-14:00</option>
+              <option>17:00-19:00</option>
+              <option>18:00-20:00</option>
+              <option>19:00-21:00</option>
+            </select>
+          </label>
+          <label>就餐人数
+            <input type="number" id="guests" min="1" value="1" required />
+          </label>
+          <label>备注（忌口、特殊要求等）
+            <input type="text" id="note" placeholder="选填" />
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary">提交预订</button>
+        <p id="form-message" class="message"></p>
+      </form>
+    </section>
+
+    <section class="card list-card">
+      <div class="list-header">
+        <h2>预订列表</h2>
+        <div class="filters" id="filters">
+          <button class="filter-btn active" data-status="全部">全部</button>
+          <button class="filter-btn" data-status="待确认">待确认</button>
+          <button class="filter-btn" data-status="已确认">已确认</button>
+          <button class="filter-btn" data-status="已完成">已完成</button>
+          <button class="filter-btn" data-status="已取消">已取消</button>
+        </div>
+      </div>
+      <div id="booking-list" class="booking-list">
+        <p class="empty">加载中…</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
