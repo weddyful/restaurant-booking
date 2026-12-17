@@ -118,6 +118,18 @@ app.get('*', (_req, res) => {
   res.sendFile(path.join(__dirname, '..', 'public', 'index.html'));
 });
 
-app.listen(PORT, () => {
-  console.log(`餐厅预订管理系统已启动：http://localhost:${PORT}`);
+// 统一错误处理中间件
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ error: 'Internal server error' });
 });
+
+// 本地开发启动；Vercel 运行时会直接使用导出的 app 作为服务函数
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`餐厅预订管理系统已启动：http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;
