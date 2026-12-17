@@ -84,6 +84,32 @@ app.delete('/api/reservations/:id', async (req, res) => {
   res.status(204).end();
 });
 
+// 统计面板：各状态数量、总人数、总订单数
+app.get('/api/reservations/stats', async (_req, res) => {
+  const { data, error } = await supabase.from('reservations').select('status, guests');
+  if (error) return res.status(500).json({ error: error.message });
+
+  const stats = {
+    全部: { count: 0, guests: 0 },
+    待确认: { count: 0, guests: 0 },
+    已确认: { count: 0, guests: 0 },
+    已完成: { count: 0, guests: 0 },
+    已取消: { count: 0, guests: 0 }
+  };
+
+  (data || []).forEach((r) => {
+    const guests = Number(r.guests) || 0;
+    stats.全部.count += 1;
+    stats.全部.guests += guests;
+    if (stats[r.status]) {
+      stats[r.status].count += 1;
+      stats[r.status].guests += guests;
+    }
+  });
+
+  res.json(stats);
+});
+
 // 健康检查
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 

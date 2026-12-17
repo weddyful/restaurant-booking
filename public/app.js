@@ -83,6 +83,21 @@ async function loadList() {
   }
 }
 
+async function loadStats() {
+  try {
+    const stats = await api('/api/reservations/stats');
+    const set = (id, value) => { document.getElementById(id).textContent = value; };
+    set('stat-total', stats.全部.count);
+    set('stat-guests', stats.全部.guests);
+    set('stat-pending', stats.待确认.count);
+    set('stat-confirmed', stats.已确认.count);
+    set('stat-done', stats.已完成.count);
+    set('stat-cancelled', stats.已取消.count);
+  } catch (_err) {
+    // 统计加载失败不影响主流程
+  }
+}
+
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   messageEl.textContent = '';
@@ -103,6 +118,7 @@ form.addEventListener('submit', async (e) => {
     messageEl.classList.add('success');
     form.reset();
     loadList();
+    loadStats();
   } catch (err) {
     messageEl.textContent = err.message;
     messageEl.classList.add('error');
@@ -127,6 +143,7 @@ listEl.addEventListener('click', async (e) => {
       });
     }
     loadList();
+    loadStats();
   } catch (err) {
     alert(err.message);
   }
@@ -142,3 +159,4 @@ filtersEl.addEventListener('click', (e) => {
 });
 
 loadList();
+loadStats();
