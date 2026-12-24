@@ -3,25 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>餐厅预订管理系统</title>
+  <title>餐厅预订管理系统 v3.0</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="topbar">
     <h1>餐厅预订管理系统</h1>
-    <p class="subtitle">顾客在线预订，一屏管理全部订单</p>
+    <p class="subtitle">权限安全 · 防重单 · 容量管控 · 操作审计</p>
+    <nav class="tabs">
+      <button class="tab active" data-view="customer">顾客预订</button>
+      <button class="tab" data-view="admin">管理后台</button>
+    </nav>
   </header>
 
-  <main class="container">
-    <section class="card stats-card" id="stats-card">
-      <div class="stat-item"><span class="stat-num" id="stat-total">0</span><span class="stat-label">总订单</span></div>
-      <div class="stat-item"><span class="stat-num" id="stat-guests">0</span><span class="stat-label">总人数</span></div>
-      <div class="stat-item"><span class="stat-num" id="stat-pending">0</span><span class="stat-label">待确认</span></div>
-      <div class="stat-item"><span class="stat-num" id="stat-confirmed">0</span><span class="stat-label">已确认</span></div>
-      <div class="stat-item"><span class="stat-num" id="stat-done">0</span><span class="stat-label">已完成</span></div>
-      <div class="stat-item"><span class="stat-num" id="stat-cancelled">0</span><span class="stat-label">已取消</span></div>
-    </section>
-
+  <!-- ===================== 顾客端 ===================== -->
+  <main class="container" id="view-customer">
     <section class="card form-card">
       <h2>填写预订信息</h2>
       <form id="booking-form">
@@ -35,43 +31,124 @@
           <label>预订日期
             <input type="date" id="booking_date" required />
           </label>
-          <label>预订时段
-            <select id="booking_time" required>
-              <option value="">请选择时段</option>
-              <option>11:00-13:00</option>
-              <option>12:00-14:00</option>
-              <option>17:00-19:00</option>
-              <option>18:00-20:00</option>
-              <option>19:00-21:00</option>
-            </select>
-          </label>
           <label>就餐人数
-            <input type="number" id="guests" min="1" value="1" required />
+            <input type="number" id="guests" min="1" max="20" value="1" required />
           </label>
           <label>备注（忌口、特殊要求等）
             <input type="text" id="note" placeholder="选填" />
           </label>
         </div>
+
+        <div class="slot-picker">
+          <div class="slot-label">预订时段（余量实时更新）</div>
+          <div id="slot-list" class="slot-list"><p class="empty">请先选择日期</p></div>
+        </div>
+
         <button type="submit" class="btn btn-primary">提交预订</button>
         <p id="form-message" class="message"></p>
       </form>
     </section>
 
-    <section class="card list-card">
-      <div class="list-header">
-        <h2>预订列表</h2>
-        <div class="filters" id="filters">
-          <button class="filter-btn active" data-status="全部">全部</button>
-          <button class="filter-btn" data-status="待确认">待确认</button>
-          <button class="filter-btn" data-status="已确认">已确认</button>
-          <button class="filter-btn" data-status="已完成">已完成</button>
-          <button class="filter-btn" data-status="已取消">已取消</button>
-        </div>
+    <section class="card form-card">
+      <h2>查询我的预订</h2>
+      <div class="grid">
+        <label>手机号
+          <input type="tel" id="my_phone" placeholder="预订时填写的电话" />
+        </label>
+        <label>预订日期
+          <input type="date" id="my_date" />
+        </label>
       </div>
-      <div id="booking-list" class="booking-list">
-        <p class="empty">加载中…</p>
-      </div>
+      <button type="button" id="my-search" class="btn btn-secondary">查询订单</button>
+      <div id="my-list" class="booking-list"></div>
     </section>
+  </main>
+
+  <!-- ===================== 管理端 ===================== -->
+  <main class="container hidden" id="view-admin">
+    <!-- 未登录 -->
+    <section class="card form-card" id="admin-login-card">
+      <h2>管理员登录</h2>
+      <form id="login-form">
+        <div class="grid">
+          <label>邮箱
+            <input type="email" id="admin_email" required placeholder="管理员邮箱" />
+          </label>
+          <label>密码
+            <input type="password" id="admin_password" required placeholder="登录密码" />
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary">登录</button>
+        <p id="login-message" class="message"></p>
+      </form>
+    </section>
+
+    <!-- 已登录 -->
+    <div id="admin-panel" class="hidden">
+      <section class="card stats-card">
+        <div class="stat-item"><span class="stat-num" id="stat-active">0</span><span class="stat-label">今日有效预订</span></div>
+        <div class="stat-item"><span class="stat-num" id="stat-guests">0</span><span class="stat-label">今日就餐人数</span></div>
+        <div class="stat-item"><span class="stat-num" id="stat-ratio">0%</span><span class="stat-label">容量占比</span></div>
+        <div class="stat-item"><span class="stat-num" id="stat-pending">0</span><span class="stat-label">待确认</span></div>
+        <div class="stat-item"><span class="stat-num" id="stat-confirmed">0</span><span class="stat-label">已确认</span></div>
+        <div class="stat-item"><span class="stat-num" id="stat-cancelled">0</span><span class="stat-label">已取消</span></div>
+        <div class="admin-head">
+          <span id="admin-name" class="admin-name"></span>
+          <button id="logout-btn" class="btn btn-sm btn-cancel">退出登录</button>
+        </div>
+      </section>
+
+      <section class="card list-card">
+        <div class="list-header">
+          <h2>预订列表</h2>
+          <div class="filters">
+            <select id="filter-status">
+              <option value="全部">全部状态</option>
+              <option value="待确认">待确认</option>
+              <option value="已确认">已确认</option>
+              <option value="已完成">已完成</option>
+              <option value="已取消">已取消</option>
+            </select>
+            <input type="date" id="filter-date" />
+            <input type="text" id="filter-q" placeholder="姓名 / 电话 / 备注搜索" />
+          </div>
+        </div>
+        <div id="booking-list" class="booking-list"><p class="empty">加载中…</p></div>
+      </section>
+
+      <section class="card list-card">
+        <div class="list-header"><h2>时段容量设置</h2></div>
+        <table class="capacity-table">
+          <thead>
+            <tr><th>时段</th><th>最大接待人数</th><th>最大预订笔数</th><th>启用状态</th><th></th></tr>
+          </thead>
+          <tbody id="capacity-body"></tbody>
+        </table>
+        <button id="capacity-save" class="btn btn-primary">保存容量配置</button>
+        <p id="capacity-message" class="message"></p>
+      </section>
+
+      <section class="card list-card">
+        <div class="list-header"><h2>安全与审计（最近 80 条）</h2></div>
+        <table class="audit-table">
+          <thead>
+            <tr><th>时间</th><th>操作人</th><th>动作</th><th>对象</th><th>详情</th></tr>
+          </thead>
+          <tbody id="audit-body"><tr><td colspan="5" class="empty">加载中…</td></tr></tbody>
+        </table>
+      </section>
+
+      <section class="card list-card">
+        <div class="list-header"><h2>修改管理员密码</h2></div>
+        <form id="password-form" class="grid inline">
+          <label>新密码（至少 6 位）
+            <input type="password" id="new_password" required minlength="6" />
+          </label>
+          <button type="submit" class="btn btn-secondary">更新密码</button>
+        </form>
+        <p id="password-message" class="message"></p>
+      </section>
+    </div>
   </main>
 
   <script src="app.js"></script>
