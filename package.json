@@ -1,8 +1,8 @@
 {
   "name": "restaurant-booking",
-  "version": "1.0.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "餐厅预订管理系统：Node.js + 原生前端 + Supabase",
+  "description": "餐厅预订管理系统 v3.0：Node.js + Express + 原生前端 + Supabase（权限安全 / 防重单 / 容量管控 / 审计）",
   "main": "server/index.js",
   "scripts": {
     "start": "node server/index.js",
