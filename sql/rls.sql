@@ -1,11 +1,7 @@
--- 打开 RLS 并放行匿名读写（教学演示用）
--- 正式项目请改为“登录用户才能操作自己的数据”
-
-alter table reservations enable row level security;
-
-create policy "Allow anon read" on reservations for select using (true);
-create policy "Allow anon insert" on reservations for insert with check (true);
-create policy "Allow anon update" on reservations for update using (true) with check (true);
-create policy "Allow anon delete" on reservations for delete using (true);
-
--- 若提示 policy already exists 不影响，说明之前已建过。
+-- 注意：v2.0 中「匿名全读写」的 RLS 策略存在安全风险，已在 v3.0 废弃。
+-- 请不要再执行本文件，直接运行 001_upgrade.sql：
+--   1. 删除 Allow anon read / insert / update / delete 四条策略；
+--   2. 关闭 anon 对 reservations 表的直接访问；
+--   3. 匿名角色只能调用 get_slot_availability / lookup_my_reservations /
+--      create_reservation_safe 三个受控函数；
+--   4. 管理员操作走 Supabase Auth 登录 + admin_users 白名单。
